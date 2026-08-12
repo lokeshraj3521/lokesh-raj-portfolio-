@@ -1,4 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import ScrollExpand from './components/ui/ScrollExpand';
+import DecryptedText from './components/ui/DecryptedText';
+import StaggeredText from './components/ui/StaggeredText';
+import ScrollyCanvas from './components/ui/ScrollyCanvas';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -354,8 +358,16 @@ function Hero({ scrollY }: { scrollY: number }) {
           <h1 className="sr-only">Lokesh Raj — Backend and AI Engineer</h1>
           <ParticleTitle />
         </div>
-          <p className="mx-auto mt-3 max-w-xl text-balance text-[1.05rem] leading-relaxed text-[#f4f2eb]/74 md:text-lg" data-testid="text-hero-intro">
-          CTS intern by day, backend architect by night. Obsessed with FastAPI, PostgreSQL, Docker, AWS, and LLM Agents.
+        <p className="mx-auto mt-4 max-w-xl text-balance text-[1.05rem] leading-relaxed text-[#f4f2eb]/74 md:text-lg" data-testid="text-hero-intro">
+          <StaggeredText
+            text="CTS intern by day, backend architect by night. Obsessed with FastAPI, PostgreSQL, Docker, AWS, and LLM Agents."
+            by="words"
+            stagger={0.04}
+            duration={0.45}
+            direction="up"
+            highlightWords={['FastAPI,', 'PostgreSQL,', 'Docker,', 'AWS,', 'LLM', 'Agents.']}
+            highlightClass="text-[#d7ff60] font-medium"
+          />
         </p>
         <div className="relative mt-8 h-12 w-full max-w-xl" aria-label="Core technologies">
           {['FastAPI', 'PostgreSQL', 'Docker', 'AWS'].map((skill, index) => (
@@ -433,107 +445,7 @@ function GraduationMark() {
 }
 
 function PortraitSection() {
-  const sectionRef = useRef<HTMLElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const [imageState, setImageState] = useState<'loading' | 'ready' | 'missing'>('loading');
-
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let frame = 0;
-
-    const updateProgress = () => {
-      frame = 0;
-      const bounds = section.getBoundingClientRect();
-      const travel = Math.max(section.offsetHeight - window.innerHeight, 1);
-      const nextProgress = Math.max(0, Math.min(1, -bounds.top / travel));
-      setScrollProgress(reduceMotion ? 1 : nextProgress);
-    };
-
-    const handleScroll = () => {
-      if (!frame) frame = window.requestAnimationFrame(updateProgress);
-    };
-    const handleResize = () => updateProgress();
-    updateProgress();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    window.addEventListener('resize', handleResize);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
-
-  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    const normalizedX = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const normalizedY = (event.clientY - bounds.top) / bounds.height - 0.5;
-    setTilt({ x: normalizedY * -4, y: normalizedX * 5 });
-  };
-
-  const frameWidth = Math.min(Math.max(window.innerWidth * (0.34 + scrollProgress * 0.48), 220), 980);
-  const frameHeight = Math.min(Math.max(window.innerHeight * (0.46 + scrollProgress * 0.17), 320), 680);
-  const frameStyle = {
-    width: `${frameWidth}px`,
-    height: `${frameHeight}px`,
-    opacity: 0.56 + scrollProgress * 0.44,
-    transform: `perspective(1400px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translate3d(${tilt.y * 1.2}px, ${(1 - scrollProgress) * 18 + tilt.x * 1.2}px, 0)`,
-  };
-  const fallbackText = imageState === 'missing' ? 'Portrait asset not found' : 'Portrait slot';
-
-  return (
-    <section ref={sectionRef} className="ink-section portrait-stage relative min-h-[155svh] overflow-hidden px-6" aria-labelledby="portrait-heading">
-      <div className="sticky top-0 flex h-[100svh] min-h-[620px] flex-col items-center justify-center py-20">
-        <div className="absolute left-0 right-0 top-1/2 mx-auto flex max-w-5xl -translate-y-1/2 items-center justify-between px-6 md:px-10">
-          <span className="reveal font-mono text-[10px] uppercase tracking-[.18em] text-[#f4f2eb]/48">Portrait / 01</span>
-          <span className="reveal font-mono text-[10px] uppercase tracking-[.18em] text-[#f4f2eb]/48">Scroll to reveal</span>
-        </div>
-        <div className="relative z-10 mb-7 text-center">
-          <span className="section-badge reveal mb-5">A quiet technical mind</span>
-          <h2 id="portrait-heading" className="reveal font-display text-4xl italic tracking-[-.04em] text-[#f4f2eb] md:text-6xl">
-            The person behind<br /><em className="text-[#d7ff60]">the systems.</em>
-          </h2>
-        </div>
-        <div
-          className="portrait-frame group relative flex shrink-0 cursor-grab items-center justify-center overflow-hidden rounded-[2rem] border border-white/15 active:cursor-grabbing"
-          style={frameStyle}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={() => setTilt({ x: 0, y: 0 })}
-          tabIndex={0}
-          role="group"
-          aria-label="Portrait frame; upload /lokesh-raj-photo.jpg to add a portrait"
-          aria-describedby="portrait-description"
-          data-testid="portrait-frame"
-        >
-          <img
-            src="/lokesh-raj-photo.jpg"
-            alt="Lokesh Raj portrait"
-            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${imageState === 'ready' ? 'opacity-100' : 'opacity-0'}`}
-            onLoad={() => setImageState('ready')}
-            onError={() => setImageState('missing')}
-            data-testid="img-lokesh-portrait"
-          />
-          <div className={`absolute inset-0 flex flex-col items-center justify-center px-8 text-center transition-opacity duration-500 ${imageState === 'ready' ? 'pointer-events-none opacity-0' : 'opacity-100'}`} role="status" aria-live="polite">
-            <div className="mb-7 flex h-16 w-16 items-center justify-center rounded-full border border-[#d7ff60]/35 bg-[#d7ff60]/[.08] text-[#d7ff60]">
-              <span className="h-3 w-3 rounded-full bg-[#d7ff60] shadow-[0_0_24px_rgba(215,255,96,.75)]" />
-            </div>
-            <span className="font-mono text-[10px] uppercase tracking-[.18em] text-[#d7ff60]">{fallbackText}</span>
-            <p id="portrait-description" className="mt-4 max-w-xs text-sm leading-relaxed text-[#f4f2eb]/72">
-              Upload a portrait to <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-[#f4f2eb]">/lokesh-raj-photo.jpg</code> to complete this frame.
-            </p>
-            <span className="mt-6 font-mono text-[9px] uppercase tracking-[.12em] text-[#f4f2eb]/40">Asset intentionally absent</span>
-          </div>
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(215,255,96,.14),transparent_48%),linear-gradient(180deg,transparent,rgba(0,0,0,.45))]" aria-hidden="true" />
-          <span className="pointer-events-none absolute bottom-6 left-6 font-mono text-[9px] uppercase tracking-[.15em] text-[#f4f2eb]/42">lokesh.raj / backend + ai</span>
-          <span className="pointer-events-none absolute bottom-6 right-6 font-mono text-[9px] uppercase tracking-[.15em] text-[#d7ff60]/60">{Math.round(scrollProgress * 100)}%</span>
-        </div>
-        <p className="sr-only">Portrait frame expands as you scroll through this section. On pointer devices, move across the frame for a bounded tilt effect.</p>
-      </div>
-    </section>
-  );
+  return <ScrollyCanvas sequencePath="/ezgif-split" totalFrames={300} extension="png" framePrefix="frame_" />;
 }
 
 function MarqueeRow({ label, items, reverse = false }: { label: string; items: string[]; reverse?: boolean }) {
