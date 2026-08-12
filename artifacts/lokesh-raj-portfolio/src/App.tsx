@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type TouchEvent as ReactTouchEvent, type WheelEvent as ReactWheelEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
 import {
   ArrowDown,
   ArrowUpRight,
@@ -434,75 +434,37 @@ function GraduationMark() {
 
 function PortraitSection() {
   const sectionRef = useRef<HTMLElement>(null);
-  const progressRef = useRef(0);
-  const touchStartYRef = useRef<number | null>(null);
-  const reducedMotionRef = useRef(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [imageState, setImageState] = useState<'loading' | 'ready' | 'missing'>('loading');
 
-  const setRevealProgress = (nextProgress: number) => {
-    const clampedProgress = Math.max(0, Math.min(1, nextProgress));
-    progressRef.current = clampedProgress;
-    setScrollProgress(clampedProgress);
-  };
-
   useEffect(() => {
-    reducedMotionRef.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotionRef.current) setRevealProgress(1);
-  }, []);
-
-  const isSectionAtRevealStart = () => {
     const section = sectionRef.current;
-    if (!section) return false;
-    const bounds = section.getBoundingClientRect();
-    return bounds.top <= 14 && bounds.bottom > window.innerHeight * 0.5;
-  };
+    if (!section) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
 
-  const handleWheel = (event: ReactWheelEvent<HTMLElement>) => {
-    if (reducedMotionRef.current) return;
-    const progress = progressRef.current;
-    const delta = event.deltaY;
+    const updateProgress = () => {
+      frame = 0;
+      const bounds = section.getBoundingClientRect();
+      const travel = Math.max(section.offsetHeight - window.innerHeight, 1);
+      const nextProgress = Math.max(0, Math.min(1, -bounds.top / travel));
+      setScrollProgress(reduceMotion ? 1 : nextProgress);
+    };
 
-    if (delta > 0 && progress < 1 && isSectionAtRevealStart()) {
-      event.preventDefault();
-      setRevealProgress(progress + delta / 680);
-      return;
-    }
-
-    if (delta < 0 && progress > 0 && isSectionAtRevealStart()) {
-      event.preventDefault();
-      setRevealProgress(progress + delta / 680);
-    }
-  };
-
-  const handleTouchStart = (event: ReactTouchEvent<HTMLElement>) => {
-    touchStartYRef.current = event.touches[0]?.clientY ?? null;
-  };
-
-  const handleTouchMove = (event: ReactTouchEvent<HTMLElement>) => {
-    if (reducedMotionRef.current || touchStartYRef.current === null) return;
-    const currentY = event.touches[0]?.clientY ?? touchStartYRef.current;
-    const delta = touchStartYRef.current - currentY;
-    const progress = progressRef.current;
-
-    if (delta > 0 && progress < 1 && isSectionAtRevealStart()) {
-      event.preventDefault();
-      setRevealProgress(progress + delta / 560);
-      touchStartYRef.current = currentY;
-      return;
-    }
-
-    if (delta < 0 && progress > 0 && isSectionAtRevealStart()) {
-      event.preventDefault();
-      setRevealProgress(progress + delta / 560);
-      touchStartYRef.current = currentY;
-    }
-  };
-
-  const handleTouchEnd = () => {
-    touchStartYRef.current = null;
-  };
+    const handleScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateProgress);
+    };
+    const handleResize = () => updateProgress();
+    updateProgress();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -523,21 +485,11 @@ function PortraitSection() {
   const fallbackText = imageState === 'missing' ? 'Portrait asset not found' : 'Portrait slot';
 
   return (
-    <section
-      ref={sectionRef}
-      className="ink-section portrait-stage relative min-h-[155svh] overflow-hidden px-6"
-      aria-labelledby="portrait-heading"
-      onWheel={handleWheel}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-    >
+    <section ref={sectionRef} className="ink-section portrait-stage relative min-h-[155svh] overflow-hidden px-6" aria-labelledby="portrait-heading">
       <div className="sticky top-0 flex h-[100svh] min-h-[620px] flex-col items-center justify-center py-20">
         <div className="absolute left-0 right-0 top-1/2 mx-auto flex max-w-5xl -translate-y-1/2 items-center justify-between px-6 md:px-10">
           <span className="reveal font-mono text-[10px] uppercase tracking-[.18em] text-[#f4f2eb]/48">Portrait / 01</span>
-          <span className="reveal font-mono text-[10px] uppercase tracking-[.18em] text-[#f4f2eb]/48">
-            {scrollProgress >= 1 ? 'Portrait revealed' : 'Scroll to reveal'}
-          </span>
+          <span className="reveal font-mono text-[10px] uppercase tracking-[.18em] text-[#f4f2eb]/48">Scroll to reveal</span>
         </div>
         <div className="relative z-10 mb-7 text-center">
           <span className="section-badge reveal mb-5">A quiet technical mind</span>
@@ -578,7 +530,7 @@ function PortraitSection() {
           <span className="pointer-events-none absolute bottom-6 left-6 font-mono text-[9px] uppercase tracking-[.15em] text-[#f4f2eb]/42">lokesh.raj / backend + ai</span>
           <span className="pointer-events-none absolute bottom-6 right-6 font-mono text-[9px] uppercase tracking-[.15em] text-[#d7ff60]/60">{Math.round(scrollProgress * 100)}%</span>
         </div>
-        <p className="sr-only">Portrait frame expands as you scroll through this section. Scrolling pauses until the frame is fully revealed, then continues to the next section. On pointer devices, move across the frame for a bounded tilt effect.</p>
+        <p className="sr-only">Portrait frame expands as you scroll through this section. On pointer devices, move across the frame for a bounded tilt effect.</p>
       </div>
     </section>
   );
