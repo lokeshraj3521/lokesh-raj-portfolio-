@@ -75,7 +75,9 @@
   body {
     margin: 0;
     overflow-x: hidden;
-    background: #000;
+    background:
+      radial-gradient(100% 38% at 50% -6%, rgba(164, 127, 67, 0.13), transparent 70%),
+      #000;
     color: #f4f2eb;
     font-family: var(--app-font-body);
     font-weight: 300;
@@ -112,11 +114,16 @@
   .liquid-glass {
     position: relative;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.045);
+    background:
+      linear-gradient(145deg, rgba(255, 249, 226, 0.105), rgba(255, 255, 255, 0.045) 42%, rgba(91, 68, 33, 0.075)),
+      rgba(255, 255, 255, 0.055);
     background-blend-mode: luminosity;
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(18px) saturate(125%);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.12), 0 18px 60px rgba(0, 0, 0, 0.24);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 250, 229, 0.2),
+      inset 0 -22px 35px rgba(18, 13, 7, 0.16),
+      0 18px 60px rgba(0, 0, 0, 0.3);
   }
 
   .liquid-glass::before {
@@ -125,7 +132,7 @@
     z-index: 0;
     padding: 1px;
     border-radius: inherit;
-    background: linear-gradient(165deg, rgba(255,255,255,.42), rgba(255,255,255,.08) 26%, transparent 48%, rgba(255,255,255,.06) 75%, rgba(255,255,255,.23));
+    background: linear-gradient(165deg, rgba(255,250,229,.58), rgba(255,255,255,.16) 26%, transparent 48%, rgba(235,201,139,.10) 75%, rgba(255,255,255,.31));
     content: '';
     pointer-events: none;
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -141,10 +148,15 @@
   .liquid-glass-strong {
     position: relative;
     overflow: hidden;
-    background: rgba(255, 255, 255, 0.09);
-    backdrop-filter: blur(28px);
+    background:
+      linear-gradient(145deg, rgba(255, 249, 226, 0.17), rgba(255, 255, 255, 0.075) 45%, rgba(110, 78, 27, 0.10)),
+      rgba(255, 255, 255, 0.085);
+    backdrop-filter: blur(34px) saturate(135%);
     -webkit-backdrop-filter: blur(28px);
-    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18), 6px 10px 28px rgba(0, 0, 0, 0.25);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 250, 229, 0.28),
+      inset 0 -26px 42px rgba(30, 19, 7, 0.2),
+      6px 10px 32px rgba(0, 0, 0, 0.34);
   }
 
   .liquid-glass-strong::before {
@@ -153,7 +165,7 @@
     z-index: 0;
     padding: 1px;
     border-radius: inherit;
-    background: linear-gradient(165deg, rgba(255,255,255,.55), rgba(255,255,255,.14) 30%, transparent 48%, rgba(255,255,255,.10) 78%, rgba(255,255,255,.33));
+    background: linear-gradient(165deg, rgba(255,250,229,.72), rgba(255,255,255,.22) 30%, transparent 48%, rgba(235,201,139,.12) 78%, rgba(255,255,255,.42));
     content: '';
     pointer-events: none;
     -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -180,6 +192,47 @@
     text-transform: uppercase;
   }
 
+  .ink-section {
+    background:
+      radial-gradient(120% 72% at 50% -15%, rgba(154, 116, 59, 0.12), transparent 62%),
+      linear-gradient(180deg, rgba(18, 15, 11, 0.84), rgba(5, 5, 4, 0.98) 48%, #000 100%);
+  }
+
+  .ink-section:nth-of-type(even) {
+    background:
+      radial-gradient(90% 68% at 15% 24%, rgba(215, 255, 96, 0.045), transparent 52%),
+      radial-gradient(110% 70% at 85% 0%, rgba(160, 118, 55, 0.10), transparent 58%),
+      linear-gradient(180deg, rgba(12, 12, 9, 0.94), #000 84%);
+  }
+
+  .portrait-stage {
+    background:
+      radial-gradient(70% 48% at 50% 50%, rgba(215, 255, 96, 0.075), transparent 72%),
+      radial-gradient(90% 55% at 50% 0%, rgba(176, 131, 62, 0.15), transparent 72%);
+  }
+
+  .portrait-frame {
+    will-change: transform, opacity;
+    transform-style: preserve-3d;
+    background:
+      linear-gradient(145deg, rgba(255, 250, 229, 0.18), rgba(255, 255, 255, 0.06) 48%, rgba(91, 68, 33, 0.13)),
+      rgba(12, 11, 8, 0.88);
+    box-shadow:
+      inset 0 1px 1px rgba(255, 250, 229, 0.35),
+      inset 0 -40px 70px rgba(0, 0, 0, 0.35),
+      0 26px 90px rgba(0, 0, 0, 0.46),
+      0 0 100px rgba(215, 255, 96, 0.07);
+  }
+
+  .portrait-frame::after {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(255, 250, 229, 0.16);
+    border-radius: inherit;
+    content: '';
+    pointer-events: none;
+  }
+
   .grain-overlay {
     position: fixed;
     z-index: 100;
@@ -198,7 +251,8 @@
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+.portrait-frame:focus-visible {
   outline: 2px solid #d7ff60;
   outline-offset: 4px;
 }

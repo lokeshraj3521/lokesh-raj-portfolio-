@@ -339,7 +339,7 @@ function Hero({ scrollY }: { scrollY: number }) {
   };
 
   return (
-    <section id="top" className="relative flex min-h-[680px] items-center justify-center overflow-hidden bg-[#000] px-6 pb-20 pt-32 md:min-h-[100svh]" aria-labelledby="hero-title">
+    <section id="top" className="ink-section relative flex min-h-[680px] items-center justify-center overflow-hidden px-6 pb-20 pt-32 md:min-h-[100svh]" aria-labelledby="hero-title">
       <div className="hero-grid absolute inset-0" aria-hidden="true" />
       <div className="hero-orb absolute -right-40 top-20 h-[520px] w-[520px] opacity-80" aria-hidden="true" />
       <div className="hero-orb absolute -left-60 bottom-[-180px] h-[600px] w-[600px] opacity-35" aria-hidden="true" />
@@ -354,7 +354,7 @@ function Hero({ scrollY }: { scrollY: number }) {
           <h1 className="sr-only">Lokesh Raj — Backend and AI Engineer</h1>
           <ParticleTitle />
         </div>
-        <p className="mx-auto mt-3 max-w-xl text-balance text-[1.05rem] leading-relaxed text-[#f4f2eb]/62 md:text-lg" data-testid="text-hero-intro">
+          <p className="mx-auto mt-3 max-w-xl text-balance text-[1.05rem] leading-relaxed text-[#f4f2eb]/74 md:text-lg" data-testid="text-hero-intro">
           CTS intern by day, backend architect by night. Obsessed with FastAPI, PostgreSQL, Docker, AWS, and LLM Agents.
         </p>
         <div className="relative mt-8 h-12 w-full max-w-xl" aria-label="Core technologies">
@@ -394,7 +394,7 @@ function SectionHeading({ badge, children, detail }: { badge: string; children: 
     <div className="reveal mx-auto max-w-3xl text-center">
       <span className="section-badge mb-6" data-testid={`badge-${badge.toLowerCase().replace(/\s/g, '-')}`}>{badge}</span>
       <h2 className="font-display text-balance text-5xl leading-[.94] tracking-[-.045em] text-[#f4f2eb] md:text-7xl">{children}</h2>
-      {detail && <p className="mx-auto mt-7 max-w-2xl text-[1.05rem] leading-relaxed text-[#f4f2eb]/62">{detail}</p>}
+      {detail && <p className="mx-auto mt-7 max-w-2xl text-[1.05rem] leading-relaxed text-[#f4f2eb]/74">{detail}</p>}
     </div>
   );
 }
@@ -408,7 +408,7 @@ function AboutSection() {
   ];
 
   return (
-    <section id="about" className="relative overflow-hidden bg-[#000] px-6 py-28 md:py-36" aria-labelledby="about-heading">
+    <section id="about" className="ink-section relative overflow-hidden px-6 py-28 md:py-36" aria-labelledby="about-heading">
       <div className="mx-auto max-w-5xl">
         <SectionHeading badge="About me" detail="Currently an intern at CTS, turning backend fundamentals in FastAPI and PostgreSQL into AI-shaped superpowers. Shipping a real-world logistics platform while mastering LLMs and autonomous agents.">
           <span id="about-heading">From servers &amp; schemas<br /><em className="text-[#d7ff60]">to models &amp; agents.</em></span>
@@ -418,7 +418,7 @@ function AboutSection() {
             <article key={title} className="reveal liquid-glass rounded-[1.5rem] p-5" style={{ transitionDelay: `${index * 90}ms` }} data-testid={`card-highlight-${index}`}>
               <Icon size={20} strokeWidth={1.3} className="mb-8 text-[#d7ff60]" />
               <h3 className="text-lg text-[#f4f2eb]">{title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#f4f2eb]/48">{body}</p>
+              <p className="mt-2 text-sm leading-relaxed text-[#f4f2eb]/58">{body}</p>
             </article>
           ))}
         </div>
@@ -432,13 +432,117 @@ function GraduationMark() {
   return <Code2 size={20} strokeWidth={1.3} />;
 }
 
+function PortraitSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+  const [imageState, setImageState] = useState<'loading' | 'ready' | 'missing'>('loading');
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let frame = 0;
+
+    const updateProgress = () => {
+      frame = 0;
+      const bounds = section.getBoundingClientRect();
+      const travel = Math.max(section.offsetHeight - window.innerHeight, 1);
+      const nextProgress = Math.max(0, Math.min(1, -bounds.top / travel));
+      setScrollProgress(reduceMotion ? 1 : nextProgress);
+    };
+
+    const handleScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateProgress);
+    };
+    const handleResize = () => updateProgress();
+    updateProgress();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleResize);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
+  const handlePointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (event.pointerType === 'touch' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const normalizedX = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const normalizedY = (event.clientY - bounds.top) / bounds.height - 0.5;
+    setTilt({ x: normalizedY * -4, y: normalizedX * 5 });
+  };
+
+  const frameWidth = Math.min(Math.max(window.innerWidth * (0.34 + scrollProgress * 0.48), 220), 980);
+  const frameHeight = Math.min(Math.max(window.innerHeight * (0.46 + scrollProgress * 0.17), 320), 680);
+  const frameStyle = {
+    width: `${frameWidth}px`,
+    height: `${frameHeight}px`,
+    opacity: 0.56 + scrollProgress * 0.44,
+    transform: `perspective(1400px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg) translate3d(${tilt.y * 1.2}px, ${(1 - scrollProgress) * 18 + tilt.x * 1.2}px, 0)`,
+  };
+  const fallbackText = imageState === 'missing' ? 'Portrait asset not found' : 'Portrait slot';
+
+  return (
+    <section ref={sectionRef} className="ink-section portrait-stage relative min-h-[155svh] overflow-hidden px-6" aria-labelledby="portrait-heading">
+      <div className="sticky top-0 flex h-[100svh] min-h-[620px] flex-col items-center justify-center py-20">
+        <div className="absolute left-0 right-0 top-1/2 mx-auto flex max-w-5xl -translate-y-1/2 items-center justify-between px-6 md:px-10">
+          <span className="reveal font-mono text-[10px] uppercase tracking-[.18em] text-[#f4f2eb]/48">Portrait / 01</span>
+          <span className="reveal font-mono text-[10px] uppercase tracking-[.18em] text-[#f4f2eb]/48">Scroll to reveal</span>
+        </div>
+        <div className="relative z-10 mb-7 text-center">
+          <span className="section-badge reveal mb-5">A quiet technical mind</span>
+          <h2 id="portrait-heading" className="reveal font-display text-4xl italic tracking-[-.04em] text-[#f4f2eb] md:text-6xl">
+            The person behind<br /><em className="text-[#d7ff60]">the systems.</em>
+          </h2>
+        </div>
+        <div
+          className="portrait-frame group relative flex shrink-0 cursor-grab items-center justify-center overflow-hidden rounded-[2rem] border border-white/15 active:cursor-grabbing"
+          style={frameStyle}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+          tabIndex={0}
+          role="group"
+          aria-label="Portrait frame; upload /lokesh-raj-photo.jpg to add a portrait"
+          aria-describedby="portrait-description"
+          data-testid="portrait-frame"
+        >
+          <img
+            src="/lokesh-raj-photo.jpg"
+            alt="Lokesh Raj portrait"
+            className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${imageState === 'ready' ? 'opacity-100' : 'opacity-0'}`}
+            onLoad={() => setImageState('ready')}
+            onError={() => setImageState('missing')}
+            data-testid="img-lokesh-portrait"
+          />
+          <div className={`absolute inset-0 flex flex-col items-center justify-center px-8 text-center transition-opacity duration-500 ${imageState === 'ready' ? 'pointer-events-none opacity-0' : 'opacity-100'}`} role="status" aria-live="polite">
+            <div className="mb-7 flex h-16 w-16 items-center justify-center rounded-full border border-[#d7ff60]/35 bg-[#d7ff60]/[.08] text-[#d7ff60]">
+              <span className="h-3 w-3 rounded-full bg-[#d7ff60] shadow-[0_0_24px_rgba(215,255,96,.75)]" />
+            </div>
+            <span className="font-mono text-[10px] uppercase tracking-[.18em] text-[#d7ff60]">{fallbackText}</span>
+            <p id="portrait-description" className="mt-4 max-w-xs text-sm leading-relaxed text-[#f4f2eb]/72">
+              Upload a portrait to <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs text-[#f4f2eb]">/lokesh-raj-photo.jpg</code> to complete this frame.
+            </p>
+            <span className="mt-6 font-mono text-[9px] uppercase tracking-[.12em] text-[#f4f2eb]/40">Asset intentionally absent</span>
+          </div>
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_30%,rgba(215,255,96,.14),transparent_48%),linear-gradient(180deg,transparent,rgba(0,0,0,.45))]" aria-hidden="true" />
+          <span className="pointer-events-none absolute bottom-6 left-6 font-mono text-[9px] uppercase tracking-[.15em] text-[#f4f2eb]/42">lokesh.raj / backend + ai</span>
+          <span className="pointer-events-none absolute bottom-6 right-6 font-mono text-[9px] uppercase tracking-[.15em] text-[#d7ff60]/60">{Math.round(scrollProgress * 100)}%</span>
+        </div>
+        <p className="sr-only">Portrait frame expands as you scroll through this section. On pointer devices, move across the frame for a bounded tilt effect.</p>
+      </div>
+    </section>
+  );
+}
+
 function MarqueeRow({ label, items, reverse = false }: { label: string; items: string[]; reverse?: boolean }) {
   const repeated = [...items, ...items, ...items];
   return (
     <div className="reveal mt-12 overflow-hidden">
       <div className="mb-3 flex items-center justify-between px-1">
         <span className="font-mono text-[10px] uppercase tracking-[.16em] text-[#d7ff60]">{label}</span>
-        <span className="font-mono text-[10px] uppercase tracking-[.16em] text-[#f4f2eb]/25">{String(items.length).padStart(2, '0')} tools</span>
+        <span className="font-mono text-[10px] uppercase tracking-[.16em] text-[#f4f2eb]/36">{String(items.length).padStart(2, '0')} tools</span>
       </div>
       <div className="relative -mx-6 overflow-hidden py-2">
         <div className={`marquee-track ${reverse ? 'reverse' : ''}`}>
@@ -455,7 +559,7 @@ function MarqueeRow({ label, items, reverse = false }: { label: string; items: s
 
 function SkillsSection() {
   return (
-    <section id="skills" className="relative overflow-hidden bg-[#000] px-6 py-28 md:py-36" aria-labelledby="skills-heading">
+    <section id="skills" className="ink-section relative overflow-hidden px-6 py-28 md:py-36" aria-labelledby="skills-heading">
       <div className="mx-auto max-w-5xl">
         <SectionHeading badge="Toolbox">
           <span id="skills-heading">What I build with<br /><em className="text-[#d7ff60]">and what I&apos;m learning.</em></span>
@@ -485,7 +589,7 @@ function TiltCard({ children, testId }: { children: ReactNode; testId: string })
 
 function ProjectsSection() {
   return (
-    <section id="projects" className="relative overflow-hidden bg-[#000] px-6 py-28 md:py-36" aria-labelledby="projects-heading">
+    <section id="projects" className="ink-section relative overflow-hidden px-6 py-28 md:py-36" aria-labelledby="projects-heading">
       <div className="mx-auto max-w-5xl">
         <SectionHeading badge="Featured work">
           <span id="projects-heading">Projects worth<br /><em className="text-[#d7ff60]">clicking on.</em></span>
@@ -497,7 +601,7 @@ function ProjectsSection() {
               <span className="font-mono text-[10px] uppercase tracking-[.14em] text-[#d7ff60]">01 / shipped</span>
             </div>
             <h3 className="mt-16 font-display text-3xl italic text-[#f4f2eb]">Logistics<br />Platform</h3>
-            <p className="mt-4 text-sm leading-relaxed text-[#f4f2eb]/55">A hardened client site for moving goods, with email notifications, clean CORS boundaries, and a backend that stays calm under pressure.</p>
+            <p className="mt-4 text-sm leading-relaxed text-[#f4f2eb]/66">A hardened client site for moving goods, with email notifications, clean CORS boundaries, and a backend that stays calm under pressure.</p>
             <div className="mt-7 flex flex-wrap gap-2">
               {['FastAPI', 'PostgreSQL', 'Docker', 'SQLAlchemy'].map((tag) => <span key={tag} className="rounded-full bg-white/[.08] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[.08em] text-[#f4f2eb]/58">{tag}</span>)}
             </div>
@@ -509,7 +613,7 @@ function ProjectsSection() {
               <span className="rounded-full border border-[#d7ff60]/25 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[.1em] text-[#d7ff60]">brewing</span>
             </div>
             <h3 className="mt-16 font-display text-3xl italic text-[#f4f2eb]">AI Agent<br />Project</h3>
-            <p className="mt-4 text-sm leading-relaxed text-[#f4f2eb]/55">An autonomous system taking shape at the edge of backend engineering and applied intelligence. Details, soon.</p>
+            <p className="mt-4 text-sm leading-relaxed text-[#f4f2eb]/66">An autonomous system taking shape at the edge of backend engineering and applied intelligence. Details, soon.</p>
             <div className="mt-7 flex flex-wrap gap-2">
               {['LLMs', 'Agents', 'RAG'].map((tag) => <span key={tag} className="rounded-full bg-white/[.08] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[.08em] text-[#f4f2eb]/58">{tag}</span>)}
             </div>
@@ -521,7 +625,7 @@ function ProjectsSection() {
               <span className="rounded-full border border-[#d7ff60]/25 px-2.5 py-1 font-mono text-[9px] uppercase tracking-[.1em] text-[#d7ff60]">brewing</span>
             </div>
             <h3 className="mt-16 font-display text-3xl italic text-[#f4f2eb]">Second<br />Experiment</h3>
-            <p className="mt-4 text-sm leading-relaxed text-[#f4f2eb]/55">A quieter experiment in turning language into action. No polished README yet — just a growing trail of useful questions.</p>
+            <p className="mt-4 text-sm leading-relaxed text-[#f4f2eb]/66">A quieter experiment in turning language into action. No polished README yet — just a growing trail of useful questions.</p>
             <div className="mt-7 flex flex-wrap gap-2">
               {['LangChain', 'Vector DBs', 'Prompting'].map((tag) => <span key={tag} className="rounded-full bg-white/[.08] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[.08em] text-[#f4f2eb]/58">{tag}</span>)}
             </div>
@@ -551,13 +655,13 @@ function ContactSection() {
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden bg-[#000] px-6 py-28 md:py-40" aria-labelledby="contact-heading">
+    <section id="contact" className="ink-section relative overflow-hidden px-6 py-28 md:py-40" aria-labelledby="contact-heading">
       <div className="pointer-events-none absolute left-1/2 top-24 h-[480px] w-[480px] -translate-x-1/2 rounded-full bg-[#d7ff60]/[.055] blur-[110px]" aria-hidden="true" />
       <div className="relative z-10 mx-auto max-w-4xl text-center">
         <SectionHeading badge="Contact">
           <span id="contact-heading">Let&apos;s build<br /><em className="text-[#d7ff60]">something cool.</em></span>
         </SectionHeading>
-        <p className="reveal mx-auto mt-7 max-w-xl text-[1.05rem] leading-relaxed text-[#f4f2eb]/60">Open to backend roles, AI engineering collaborations, and freelance projects.</p>
+        <p className="reveal mx-auto mt-7 max-w-xl text-[1.05rem] leading-relaxed text-[#f4f2eb]/72">Open to backend roles, AI engineering collaborations, and freelance projects.</p>
         <div className="reveal mx-auto mt-12 max-w-2xl text-left">
           {submitted ? (
             <div className="liquid-glass rounded-[1.8rem] px-6 py-16 text-center md:px-16" role="status" data-testid="status-contact-success">
@@ -612,7 +716,7 @@ function ContactSection() {
 function Footer() {
   const goTop = () => window.scrollTo({ top: 0, behavior: 'smooth' });
   return (
-    <footer className="bg-[#000] px-6 pb-10" aria-label="Footer">
+    <footer className="ink-section px-6 pb-10" aria-label="Footer">
       <div className="mx-auto max-w-5xl">
         <div className="hairline" />
         <div className="flex flex-col items-start justify-between gap-4 pt-7 text-xs text-[#f4f2eb]/35 sm:flex-row sm:items-center">
@@ -654,6 +758,7 @@ function App() {
       <main id="main-content">
         <Hero scrollY={scrollY} />
         <AboutSection />
+        <PortraitSection />
         <SkillsSection />
         <ProjectsSection />
         <ContactSection />
