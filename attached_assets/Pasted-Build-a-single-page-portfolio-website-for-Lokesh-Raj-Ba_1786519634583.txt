@@ -1,0 +1,164 @@
+Build a single-page portfolio website for "Lokesh Raj" (Backend Developer & AI Engineer in Training), using React + Vite + TypeScript + Tailwind CSS v4. Pure black background on all sections below the hero. Surreal, cinematic, dark liquid-glass aesthetic.
+
+FONTS & DESIGN SYSTEM
+Google Fonts import in index.css:
+• Instrument Serif (italic weight) — section headings & typography accents
+• Barlow (300, 400, 500, 600) — body text & UI labels
+
+CSS Variables (:root):
+--background: 0 0% 0%;
+--foreground: 0 0% 100%;
+--muted-foreground: 0 0% 100%;
+--primary: 0 0% 100%;
+--primary-foreground: 0 0% 0%;
+--border: 0 0% 100% / 0.2;
+--card: 0 0% 5%;
+--card-foreground: 0 0% 100%;
+--popover: 0 0% 0%;
+--popover-foreground: 0 0% 100%;
+--secondary: 0 0% 12%;
+--secondary-foreground: 0 0% 100%;
+--muted: 0 0% 8%;
+--accent: 0 0% 12%;
+--accent-foreground: 0 0% 100%;
+--destructive: 0 70% 60%;
+--destructive-foreground: 0 0% 100%;
+--input: 0 0% 100%;
+--ring: 0 0% 100%;
+--radius: 9999px;
+
+@theme inline maps --font-heading, --font-body, --font-sans all to Barlow/Instrument Serif.
+
+@layer base: * { box-sizing: border-box; border-color: transparent; } — prevents Tailwind v4 preflight faint white lines at section boundaries.
+
+body uses font-family: Barlow, sans-serif; font-weight: 300; color: white; background: black; overflow-x: hidden;
+
+LIQUID GLASS CSS
+Two utility classes — .liquid-glass (subtle) and .liquid-glass-strong (heavier):
+
+.liquid-glass:
+background: rgba(255,255,255,0.04);
+background-blend-mode: luminosity;
+backdrop-filter: blur(8px);
+-webkit-backdrop-filter: blur(8px);
+box-shadow: inset 0 1px 1px rgba(255,255,255,0.10);
+position: relative;
+overflow: hidden;
+
+::before — gradient border mask:
+content: '';
+position: absolute;
+inset: 0;
+border-radius: inherit;
+padding: 1.4px;
+background: linear-gradient(180deg,
+  rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 20%,
+  rgba(255,255,255,0.00) 40%, rgba(255,255,255,0.00) 60%,
+  rgba(255,255,255,0.15) 80%, rgba(255,255,255,0.45) 100%);
+-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+-webkit-mask-composite: xor;
+mask-composite: exclude;
+pointer-events: none;
+
+.liquid-glass-strong: Same but backdrop-filter: blur(50px), box-shadow: 4px 4px 4px rgba(0,0,0,0.05), inset 0 1px 1px rgba(255,255,255,0.15), and gradient stops at 0.50/0.20 instead of 0.45/0.15.
+
+.section-badge:
+display: inline-block;
+font-family: Barlow;
+font-size: 0.75rem;
+font-weight: 500;
+color: white;
+margin-bottom: 1rem;
+padding: 0.25rem 0.875rem;
+border-radius: 9999px;
+
+.grain-overlay:
+position: fixed;
+inset: 0;
+pointer-events: none;
+z-index: 100;
+opacity: 0.025;
+— SVG fractalNoise data URI, background-size: 128px 128px.
+
+PARTICLE CANVAS (floating dust, hero only)
+Component ParticleCanvas — position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2.
+90 particles, each with r: random * 1.6 + 0.2, baseOpacity: random * 0.55 + 0.08, speed: random * 0.35 + 0.08, drift: (random - 0.5) * 0.25, phase: random * Math.PI * 2.
+Each frame: y -= speed; x += drift; phase += 0.012. Wrap at canvas edges.
+Draw as radial gradient from rgba(255,255,255,opacity) center to transparent at r * 2.5.
+Opacity pulses via baseOpacity * (0.65 + 0.35 * sin(phase)).
+
+PARTICLE TITLE (canvas typography)
+Component ParticleTitle — canvas element, width: 100%; height: 230px; cursor: none; background: transparent.
+Logic:
+1. Wait for document.fonts.load("italic 80px 'Instrument Serif'").
+2. Size canvas to offsetWidth × 230. fontSize = min(offsetWidth * 0.086, 90).
+3. Render two lines of text to an offscreen canvas: "Lokesh Raj" and "Backend & AI Engineer", both centered at H/2 ± leading * 0.5. Leading = fontSize * 1.08.
+4. Sample pixels at 3px stride — any pixel with alpha > 100 becomes a target point.
+5. Each particle starts at a random x, and either above or below the canvas. Has tx, ty (target), vx, vy, r: random * 0.85 + 0.45, opacity: 0, phase.
+6. Physics each frame: cursor repulsion within REPEL_RADIUS = 90, REPEL_STRENGTH = 7; spring back to target with SPRING = 0.055; friction FRICTION = 0.82.
+When settled (within 2px of target), add gentle sine/cosine breathing drift. Opacity increments by +0.022 per frame up to 1.
+7. Near cursor: draw a white radial glow at r * 4 radius, opacity scaled by nearFactor.
+8. Draw solid white circle at radius r.
+9. Mouse events: mousemove updates cursor position relative to canvas rect; mouseleave sends cursor to {-9999, -9999}.
+
+NAVBAR
+Fixed positioning wrapper — position: fixed; top: 1rem; left: 50%; transform: translateX(-50%); width: calc(100% - 2rem); max-width: 56rem; z-index: 50.
+Framer Motion fade-in (y: -18 → 0, opacity: 0 → 1, duration: 1.1) on inner pill only.
+Inner pill: liquid-glass, border-radius: 9999px, px-5 h-14, display: flex; align-items: center;, adds deeper shadow on scroll (>30px).
+• Left: "Lokesh.raj" in Instrument Serif italic, text-white, text-xl, tracking-tight.
+• Center: ["About", "Skills", "Projects", "Contact"] as anchor links — text-sm, text-white/75, hover:text-white, font-weight 400.
+• Right: solid white button — bg-white, text-black, rounded-full, px-5 py-1.5, text-sm, font-medium — "Say Hi 👋" + ArrowUpRight w-3.5 h-3.5.
+
+HERO SECTION
+height: 100vh; min-height: 600px; background: black; overflow: hidden.
+Parallax scroll: content y 0→45px, opacity 1→0 over scroll progress 0→0.6.
+Darkening overlay + <ParticleCanvas />.
+
+Hero content — z-10, paddingTop: 110px, centered column:
+• Badge: liquid-glass inline-flex items-center gap-2 rounded-full px-4 py-2 — "CTS Intern" tag in white bg, black text, xs semibold; "Building backend brain, training for AI." in text-white/75 text-[0.82rem].
+• <ParticleTitle /> in a maxWidth: 960px wrapper.
+• Subtext motion.p: "CTS intern by day, backend architect by night. Obsessed with FastAPI, PostgreSQL, Docker, AWS, and LLM Agents." — Barlow font-weight:300 text-[1rem] text-white/65.
+• Floating skill pills: liquid-glass pills floating around title for ["FastAPI", "PostgreSQL", "Docker", "AWS"].
+• Two CTAs: liquid-glass-strong rounded-full px-7 py-3 "Explore Projects" + ArrowUpRight; plain rounded-full px-5 py-3 text-white/60 "Let's Talk".
+
+SECTION 2 — ABOUT (AboutSection)
+background: black; py-28 md:py-36 px-6; text-center; overflow: hidden.
+Content (max-w-3xl mx-auto z-2):
+• Badge: <span className="section-badge font-cartoon">🙋 about me</span>
+• H2: "From servers & schemas / to models & agents." — Instrument Serif italic tracking-[-0.04em] leading-[0.92] text-5xl md:text-6xl lg:text-7xl.
+• P: "Currently an intern at CTS, turning backend fundamentals in FastAPI and PostgreSQL into AI-shaped superpowers. Shipping a real-world logistics platform while mastering LLMs and autonomous agents." — Barlow font-weight:300 text-white/72 text-[1.05rem].
+• Highlight cards: 4 liquid-glass cards for ["🎓 CTS Intern", "🚚 Logistics Platform", "🧠 LLM Agents", "☕ Chai & Code"].
+
+SECTION 3 — SKILLS (SkillsSection)
+background: black; py-28 md:py-36 px-6; overflow: hidden.
+Content (max-w-5xl mx-auto text-center z-2):
+• Badge: "Toolbox"
+• H2: "What I build with / and what I'm learning." — Instrument Serif italic.
+• Dual Marquee rows:
+  - Row 1 (Core Stack): Python, FastAPI, PostgreSQL, Docker, AWS, Git, REST APIs, Linux.
+  - Row 2 (Currently Learning): LLMs, LangChain, Vector DBs, Agents, RAG, Prompt Engineering.
+
+SECTION 4 — PROJECTS (ProjectsSection)
+background: black; py-28 md:py-36 px-6; overflow: hidden.
+Content (max-w-4xl mx-auto z-1):
+• Header: badge "Featured Work", H2 "Projects worth clicking on." — Instrument Serif italic.
+• Cards grid: grid md:grid-cols-3 gap-5.
+• Card 1: "Logistics Platform" (FastAPI, PostgreSQL, Docker, SQLAlchemy) — client site with email notifications and hardened CORS.
+• Cards 2 & 3: "AI Agent Project" (Status: Brewing) — details coming soon.
+• Cards use 3D mouse tilt, liquid-glass background, shimmer top border, and hover glow.
+
+SECTION 5 — CONTACT (ContactSection)
+background: black; py-28 md:py-40 px-6.
+max-w-4xl mx-auto text-center:
+• Badge: "Contact"
+• H2: "Let's build something cool." — Instrument Serif italic text-5xl md:text-6xl lg:text-7xl.
+• P: "Open to backend roles, AI engineering collaborations, and freelance projects."
+• Interactive Glass Form (Name, Email, Message) with submission feedback.
+• Quick Email Copy pill ("lokeshraj@example.com") with instant clipboard toast.
+• Social buttons (GitHub, LinkedIn, Email).
+
+FOOTER
+background: black; px-6 pb-10; max-w-5xl mx-auto.
+Horizontal rule (white/12).
+• Left: "© 2026 Lokesh Raj. Built with Next.js & React." — Barlow font-weight:300 text-white/38 text-xs.
+• Right: "Back to top ↑" smooth scroll button.

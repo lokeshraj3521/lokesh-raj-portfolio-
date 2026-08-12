@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "Lokesh Raj Portfolio"
+description = "A cinematic single-page portfolio for Lokesh Raj, a backend developer and AI engineer in training, showcasing his stack, projects, and contact details through an immersive liquid-glass experience."
+version = "1.0.0"
+id = "artifacts/lokesh-raj-portfolio"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20898
+
+[services.development]
+run = "pnpm --filter @workspace/lokesh-raj-portfolio run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/lokesh-raj-portfolio", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/lokesh-raj-portfolio/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20898"
+BASE_PATH = "/"
